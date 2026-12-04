@@ -32,7 +32,7 @@ begin
     $bio$Tanzilal Azizie, yang dikenal sebagai Raina, menulis dan menggambar. Buku pertamanya, Jangan Jadi Manusia, Kucing Aja!, terbit pada 2022. Buku keduanya, Love Hurt Repeat (Transmedia Pustaka), memandang cinta dari sisi yang tidak selalu sentimental atau melankolis: lewat humor, ironi, dan pengalaman sehari-hari.
 
 Pada Desember 2026 ia menggelar Love & Imagination di Upflor Tokonoma, Jakarta Selatan. Showcase ini memadukan peluncuran Love Hurt Repeat, The First Invasion (pameran perdana Raina Invasion berisi 20 ilustrasi, tujuh di antaranya hasil kolaborasi dengan ilustrator dari lima negara), dan sesi langsung EP Tembang Goyang bersama DJ Aleera.$bio$,
-    '@tanqzilal', 2, true
+    '@rainapulang', 2, true
   )
   on conflict (slug) do update set
     name = excluded.name, alias = excluded.alias, short_bio = excluded.short_bio,
