@@ -1,76 +1,72 @@
 -- ARTSYndrome · 4 Des 2026
--- Pameran Raina di Galeri TOKONOMA, 5–19 Desember 2026: profil seniman + buku tamu sendiri.
+-- Love & Imagination, showcase Tanzilal "Raina" Azizie di Upflor Tokonoma, 5–19 Desember 2026:
+-- profil seniman (/seniman/tanzilal-azizie) + pameran (/pameran/love-and-imagination) + buku tamu.
 --
--- Jalankan di Supabase: SQL Editor › New query › tempel › Run. Ganti [KURUNG] dulu.
--- Bagian 1 dan 2 boleh dijalankan terpisah. Keduanya menolak jalan (error) bila masih ada
--- [KURUNG] di isian wajib, supaya teks kurung tidak tampil di tablet buku tamu atau website.
+-- Sumber isi: postingan Instagram @rainainvasion / @tokonoma_jkt (22 Nov 2026, 5 slide + caption).
+-- Jam pembukaan sementara mengikuti jam buka TOKONOMA; ubah opening_label/opening_at bila
+-- jam resmi keluar. Foto seniman menyusul (artists.photo_url).
 --
--- Setelah Bagian 1 dijalankan:
---   • QR yang tertempel (artsyndrome.id/bukutamu) otomatis membuka buku tamu Raina:
---     mulai hari ini (pameran mulai ≤7 hari lagi, selama tidak ada pameran lain yang sedang
---     berjalan), dan pasti sejak Sabtu 5 Des. Tidak perlu ubah env Vercel atau cetak ulang QR.
+-- Jalankan di Supabase: SQL Editor › New query › tempel › Run. Aman dijalankan ulang.
+--
+-- Setelah dijalankan:
+--   • QR yang tertempel (artsyndrome.id/bukutamu) membuka buku tamu Love & Imagination,
+--     mulai hari ini (pameran mulai ≤7 hari lagi, selama tidak ada pameran lain yang tercatat
+--     sedang berjalan), dan pasti sejak Sabtu 5 Des. Tidak perlu ubah Vercel atau cetak ulang QR.
 --   • Admin › Tamu dan Admin › Laporan otomatis punya folder sendiri untuk pameran ini.
---     Isian uji sebelum 5 Des tercatat sebagai "Di luar masa pameran"; hapus setelah uji.
+--     Isian uji sebelum 5 Des tercatat "Di luar masa pameran"; hapus setelah uji.
 --   • Buku tamu tertutup otomatis setelah 20 Des (H+1).
 
--- ── Bagian 1: seniman (profil belum tampil) + pameran (tampil) + buku tamu ──
 do $$
 declare
-  v_name     text := '[NAMA RAINA SEPERTI DI KATALOG]';  -- nama yang tampil, contoh: 'Raina ...'
-  v_title    text := '[JUDUL PAMERAN]';
-  v_opening  text := 'Sabtu, 5 Desember 2026, 10.00 WIB – selesai';  -- sementara: jam buka TOKONOMA
-  v_open_at  timestamptz := '2026-12-05 10:00+07';  -- untuk "Simpan ke kalender"
-  v_tampil   boolean := true;      -- tampil di beranda dan /pameran (disetujui 4 Des)
-  v_artist_slug text := 'raina';         -- alamat profil: artsyndrome.id/seniman/raina
-  v_ex_slug     text := 'raina-tokonoma-2026';
   v_ref exhibitions%rowtype;
   v_artist_id uuid;
 begin
-  if concat_ws(' ', v_name, v_title, v_opening) like '%[%' then
-    raise exception 'Masih ada [KURUNG] di Bagian 1. Ganti dulu sebelum Run.';
-  end if;
-
-  -- Tempat, alamat, akun Instagram, dan kontak privasi disalin dari Si Pemikir (sama-sama TOKONOMA).
+  -- Alamat, akun Instagram ARTSYndrome, dan kontak privasi disalin dari baris Si Pemikir
+  -- (sama-sama di TOKONOMA). Cek: bila Upflor beralamat lain, ubah kolom address setelahnya.
   select * into v_ref from exhibitions where slug = 'si-pemikir';
 
-  insert into artists (slug, name, published, sort_order)
-  values (v_artist_slug, v_name, false, 2)
-  on conflict (slug) do update set name = excluded.name
+  insert into artists (slug, name, alias, short_bio, bio, instagram, sort_order, published)
+  values (
+    'tanzilal-azizie', 'Tanzilal Azizie', 'Raina',
+    'Penulis dan ilustrator. Buku keduanya, Love Hurt Repeat, diluncurkan dalam showcase Love & Imagination di Upflor Tokonoma, Desember 2026.',
+    $bio$Tanzilal Azizie, yang dikenal sebagai Raina, menulis dan menggambar. Buku pertamanya, Jangan Jadi Manusia, Kucing Aja!, terbit pada 2022. Buku keduanya, Love Hurt Repeat (Transmedia Pustaka), memandang cinta dari sisi yang tidak selalu sentimental atau melankolis: lewat humor, ironi, dan pengalaman sehari-hari.
+
+Pada Desember 2026 ia menggelar Love & Imagination di Upflor Tokonoma, Jakarta Selatan. Showcase ini memadukan peluncuran Love Hurt Repeat, The First Invasion (pameran perdana Raina Invasion berisi 20 ilustrasi, tujuh di antaranya hasil kolaborasi dengan ilustrator dari lima negara), dan sesi langsung EP Tembang Goyang bersama DJ Aleera.$bio$,
+    '@tanqzilal', 2, true
+  )
+  on conflict (slug) do update set
+    name = excluded.name, alias = excluded.alias, short_bio = excluded.short_bio,
+    bio = excluded.bio, instagram = excluded.instagram, published = excluded.published
   returning id into v_artist_id;
 
   insert into exhibitions (slug, title, artist, artist_id, venue, address, opening_label, opening_at,
-                           starts_on, ends_on, instagram, privacy_contact, published)
-  values (v_ex_slug, v_title, v_name, v_artist_id, v_ref.venue, v_ref.address, v_opening, v_open_at,
-          '2026-12-05', '2026-12-19', v_ref.instagram, v_ref.privacy_contact, v_tampil)
-  on conflict (slug) do nothing;
+                           starts_on, ends_on, instagram, privacy_contact, published, description)
+  values (
+    'love-and-imagination', 'Love & Imagination', 'Tanzilal "Raina" Azizie', v_artist_id,
+    'Upflor Tokonoma', v_ref.address,
+    'Sabtu, 5 Desember 2026, 10.00 WIB – selesai', '2026-12-05 10:00+07',
+    '2026-12-05', '2026-12-19', v_ref.instagram, v_ref.privacy_contact, true,
+    $desc$Love & Imagination adalah showcase Tanzilal "Raina" Azizie yang memadukan peluncuran buku, pameran ilustrasi, dan sesi musik langsung. Masuk gratis.
+
+Peluncuran buku Love Hurt Repeat. Setelah Jangan Jadi Manusia, Kucing Aja! (2022), Tanzilal Azizie menghadirkan buku keduanya, dipersembahkan Raina Pulang dan Transmedia Pustaka. Buku ini mengingatkan bahwa cinta tidak selalu harus sentimental atau melankolis; kadang kita cukup menertawakannya. Lewat humor, ironi, dan pengalaman sehari-hari, buku ini menjelajahi cara cinta membentuk, melukai, dan membawa kegembiraan tak terduga.
+
+The First Invasion, pameran perdana Raina Invasion: 20 ilustrasi bertema cinta dan imajinasi yang merespons Love Hurt Repeat. Tujuh karya merupakan kolaborasi dengan tujuh ilustrator dari lima negara: Twofeetcat (Thailand), Tree Salonga (Filipina), Nadeshiko09 (Jepang), Ugldorable (Singapura), serta Sundate Stories, Sama Jeyan, dan Intoeasy (Indonesia). Dari kelembutan hingga patah hati, dari keterhubungan hingga kerinduan, setiap karya menawarkan tafsir berbeda tentang arti mencintai dan menjadi manusia.
+
+Tembang Goyang Live Session, 5 Desember. EP Raina Invasion bersama DJ Aleera, berisi tiga lagu orisinal dan satu intro, dibawakan langsung di Upflor Tokonoma.$desc$
+  )
+  on conflict (slug) do update set
+    title = excluded.title, artist = excluded.artist, artist_id = excluded.artist_id,
+    venue = excluded.venue, opening_label = excluded.opening_label, opening_at = excluded.opening_at,
+    starts_on = excluded.starts_on, ends_on = excluded.ends_on,
+    published = excluded.published, description = excluded.description;
 end $$;
 
 -- Cek hasil:
-select slug, title, artist, venue, starts_on, ends_on, published from exhibitions order by starts_on desc nulls last;
+select e.slug, e.title, e.venue, e.starts_on, e.ends_on, e.published, a.slug as seniman, a.published as profil_tampil
+from exhibitions e left join artists a on a.id = e.artist_id
+order by e.starts_on desc nulls last;
 
 -- Catatan: bila baris pameran 23 Nov (file 2026-11-24) pernah dijalankan dengan ends_on kosong,
--- ia tetap dianggap "berjalan" sampai hari ini. Mulai 5 Des Raina tetap terpilih (mulai lebih akhir).
--- Bila pameran itu memang selesai 4 Des, rapikan dengan:
+-- ia dianggap "berjalan" terus: hari ini dan mulai 20 Des QR mengarah ke pameran itu.
+-- Isi tanggal selesainya yang sebenarnya, contoh:
 -- update exhibitions set ends_on = '2026-12-04' where starts_on = '2026-11-23' and ends_on is null;
-
-
--- ── Bagian 2: isi profil lalu tampilkan di /seniman/raina ──
--- Jalankan setelah biografi tersedia. Paragraf bio dipisah baris kosong.
-do $$
-declare
-  v_short text := '[1–2 KALIMAT UNTUK KARTU SENIMAN]';
-  v_bio   text := $bio$[PROFIL LENGKAP RAINA. PARAGRAF DIPISAH BARIS KOSONG.]$bio$;
-  v_ig    text := '[@akun_instagram_raina]';
-  v_photo text := null;  -- tautan foto (opsional), contoh: '/seniman-raina.jpg' bila file ditaruh di public/
-  v_desc  text := null;  -- deskripsi pameran untuk /pameran/raina-tokonoma-2026 (opsional)
-begin
-  if concat_ws(' ', v_short, v_bio, v_ig, v_desc) like '%[%' then
-    raise exception 'Masih ada [KURUNG] di Bagian 2. Ganti dulu sebelum Run.';
-  end if;
-  update artists set short_bio = v_short, bio = v_bio, instagram = v_ig,
-                     photo_url = coalesce(v_photo, photo_url), published = true
-  where slug = 'raina';
-  if v_desc is not null then
-    update exhibitions set description = v_desc where slug = 'raina-tokonoma-2026';
-  end if;
-end $$;
