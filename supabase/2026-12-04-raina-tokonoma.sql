@@ -13,14 +13,14 @@
 --     Isian uji sebelum 5 Des tercatat sebagai "Di luar masa pameran"; hapus setelah uji.
 --   • Buku tamu tertutup otomatis setelah 20 Des (H+1).
 
--- ── Bagian 1: seniman (belum tampil) + pameran + buku tamu ──
+-- ── Bagian 1: seniman (profil belum tampil) + pameran (tampil) + buku tamu ──
 do $$
 declare
   v_name     text := '[NAMA RAINA SEPERTI DI KATALOG]';  -- nama yang tampil, contoh: 'Raina ...'
   v_title    text := '[JUDUL PAMERAN]';
-  v_opening  text := null;   -- contoh: 'Sabtu, 5 Desember 2026, 16.00 WIB' (null = tidak ditampilkan)
-  v_open_at  timestamptz := null;  -- contoh: '2026-12-05 16:00+07' (untuk "Simpan ke kalender")
-  v_tampil   boolean := false;     -- true = pameran tampil di beranda dan /pameran
+  v_opening  text := 'Sabtu, 5 Desember 2026, 10.00 WIB – selesai';  -- sementara: jam buka TOKONOMA
+  v_open_at  timestamptz := '2026-12-05 10:00+07';  -- untuk "Simpan ke kalender"
+  v_tampil   boolean := true;      -- tampil di beranda dan /pameran (disetujui 4 Des)
   v_artist_slug text := 'raina';         -- alamat profil: artsyndrome.id/seniman/raina
   v_ex_slug     text := 'raina-tokonoma-2026';
   v_ref exhibitions%rowtype;
