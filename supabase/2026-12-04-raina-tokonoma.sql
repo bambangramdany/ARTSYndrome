@@ -1,6 +1,6 @@
 -- ARTSYndrome · 4 Des 2026
--- Love & Imagination, showcase Tanzilal "Raina" Azizie di Upflor Tokonoma, 5–19 Desember 2026:
--- profil seniman (/seniman/tanzilal-azizie) + pameran (/pameran/love-and-imagination) + buku tamu.
+-- Love & Imagination, showcase Raina Pulang (Tanzilal "Raina" Azizie) di Upflor Tokonoma, 5–19 Desember 2026:
+-- profil seniman (/seniman/raina-pulang) + pameran (/pameran/love-and-imagination) + buku tamu.
 --
 -- Sumber isi: postingan Instagram @rainainvasion / @tokonoma_jkt (22 Nov 2026, 5 slide + caption).
 -- Jam pembukaan sementara mengikuti jam buka TOKONOMA; ubah opening_label/opening_at bila
@@ -25,11 +25,15 @@ begin
   -- (sama-sama di TOKONOMA). Cek: bila Upflor beralamat lain, ubah kolom address setelahnya.
   select * into v_ref from exhibitions where slug = 'si-pemikir';
 
+  -- 4 Des: nama tampil diganti ke Raina Pulang; baris lama (slug tanzilal-azizie) dipindah, bukan diduplikasi.
+  update artists set slug = 'raina-pulang' where slug = 'tanzilal-azizie'
+    and not exists (select 1 from artists where slug = 'raina-pulang');
+
   insert into artists (slug, name, alias, short_bio, bio, instagram, sort_order, published)
   values (
-    'tanzilal-azizie', 'Tanzilal Azizie', 'Raina',
+    'raina-pulang', 'Raina Pulang', 'Tanzilal Azizie',
     'Penulis dan ilustrator. Buku keduanya, Love Hurt Repeat, diluncurkan dalam showcase Love & Imagination di Upflor Tokonoma, Desember 2026.',
-    $bio$Tanzilal Azizie, yang dikenal sebagai Raina, menulis dan menggambar. Buku pertamanya, Jangan Jadi Manusia, Kucing Aja!, terbit pada 2022. Buku keduanya, Love Hurt Repeat (Transmedia Pustaka), memandang cinta dari sisi yang tidak selalu sentimental atau melankolis: lewat humor, ironi, dan pengalaman sehari-hari.
+    $bio$Raina Pulang (Tanzilal Azizie) menulis dan menggambar. Buku pertamanya, Jangan Jadi Manusia, Kucing Aja!, terbit pada 2022. Buku keduanya, Love Hurt Repeat (Transmedia Pustaka), memandang cinta dari sisi yang tidak selalu sentimental atau melankolis: lewat humor, ironi, dan pengalaman sehari-hari.
 
 Pada Desember 2026 ia menggelar Love & Imagination di Upflor Tokonoma, Jakarta Selatan. Showcase ini memadukan peluncuran Love Hurt Repeat, The First Invasion (pameran perdana Raina Invasion berisi 20 ilustrasi, tujuh di antaranya hasil kolaborasi dengan ilustrator dari lima negara), dan sesi langsung EP Tembang Goyang bersama DJ Aleera.$bio$,
     '@rainapulang', 2, true
@@ -42,13 +46,13 @@ Pada Desember 2026 ia menggelar Love & Imagination di Upflor Tokonoma, Jakarta S
   insert into exhibitions (slug, title, artist, artist_id, venue, address, opening_label, opening_at,
                            starts_on, ends_on, instagram, privacy_contact, published, description)
   values (
-    'love-and-imagination', 'Love & Imagination', 'Tanzilal "Raina" Azizie', v_artist_id,
+    'love-and-imagination', 'Love & Imagination', 'Raina Pulang', v_artist_id,
     'Upflor Tokonoma', v_ref.address,
     'Sabtu, 5 Desember 2026, 10.00 WIB – selesai', '2026-12-05 10:00+07',
     '2026-12-05', '2026-12-19', v_ref.instagram, v_ref.privacy_contact, true,
-    $desc$Love & Imagination adalah showcase Tanzilal "Raina" Azizie yang memadukan peluncuran buku, pameran ilustrasi, dan sesi musik langsung. Masuk gratis.
+    $desc$Love & Imagination adalah showcase Raina Pulang yang memadukan peluncuran buku, pameran ilustrasi, dan sesi musik langsung. Masuk gratis.
 
-Peluncuran buku Love Hurt Repeat. Setelah Jangan Jadi Manusia, Kucing Aja! (2022), Tanzilal Azizie menghadirkan buku keduanya, dipersembahkan Raina Pulang dan Transmedia Pustaka. Buku ini mengingatkan bahwa cinta tidak selalu harus sentimental atau melankolis; kadang kita cukup menertawakannya. Lewat humor, ironi, dan pengalaman sehari-hari, buku ini menjelajahi cara cinta membentuk, melukai, dan membawa kegembiraan tak terduga.
+Peluncuran buku Love Hurt Repeat. Setelah Jangan Jadi Manusia, Kucing Aja! (2022), Raina Pulang menghadirkan buku keduanya bersama Transmedia Pustaka. Buku ini mengingatkan bahwa cinta tidak selalu harus sentimental atau melankolis; kadang kita cukup menertawakannya. Lewat humor, ironi, dan pengalaman sehari-hari, buku ini menjelajahi cara cinta membentuk, melukai, dan membawa kegembiraan tak terduga.
 
 The First Invasion, pameran perdana Raina Invasion: 20 ilustrasi bertema cinta dan imajinasi yang merespons Love Hurt Repeat. Tujuh karya merupakan kolaborasi dengan tujuh ilustrator dari lima negara: Twofeetcat (Thailand), Tree Salonga (Filipina), Nadeshiko09 (Jepang), Ugldorable (Singapura), serta Sundate Stories, Sama Jeyan, dan Intoeasy (Indonesia). Dari kelembutan hingga patah hati, dari keterhubungan hingga kerinduan, setiap karya menawarkan tafsir berbeda tentang arti mencintai dan menjadi manusia.
 
